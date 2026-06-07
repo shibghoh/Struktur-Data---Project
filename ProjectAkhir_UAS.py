@@ -1,27 +1,64 @@
-class PriorityQueueBase():
-    class _Item():
-        __slots__ = ('_key', '_id','_nama', '_Kategori', '_estimasi_biaya', '_total_aspirasi')
+class array:
+    def __init__(self):
+        self.size = 1
+        self.elemen = 0
+        self.array = [None] * self.size
 
-        def __init__(self, k, id, nama, kategori, estimasi_biaya, total_aspirasi):
-            self._key = float(k)
-            self._id  = id
-            self._nama = nama
-            self._Kategori = kategori
-            self._estimasi_biaya = estimasi_biaya
-            self._total_aspirasi = total_aspirasi
+    def append(self, value):
+        if (self.elemen == self.size):
+            self.size *= 2
+            self.arrbaru = [None] * self.size
 
-        def __lt__(self, other):
-            return self._key < other._key
+            for i in range(self.elemen):
+                self.arrbaru[i] = self.array[i]
+            self.array = self.arrbaru
 
-        def __gt__(self, other):
-            return self._key > other._key
+        self.array[self.elemen] = value
+        self.elemen += 1
+
+    def pop(self):
+      if self.elemen == 0:
+        raise IndexError("Array kosong!")
+      else:
+        self.elemen -= 1
+        return self.array[self.elemen]
+
+    def __len__(self):
+        return self.elemen
+
+    def __getitem__(self, indeks):
+        if not (0 <= indeks < self.elemen):
+            raise IndexError("Indeks di luar jangkauan array!")
+        return self.array[indeks]
+
+    def __setitem__(self, indeks, nilai_baru):
+        if not (0 <= indeks < self.elemen):
+            raise IndexError("Indeks di luar jangkauan array!")
+        self.array[indeks] = nilai_baru
 
     def is_empty(self):
         return len(self) == 0
 
-class HeapPriorityQueu(PriorityQueueBase):
+class data:
+  def __init__(self, data):
+    self.data = data
+
+class HeapPriorityQueu:
+  class item:
+
+    def __init__(self, skor, id, nama, urgensi, kepentingan, estimasi_biaya, keuntungan_jangka_panjang, opportunity_cost, kemampuan_finansial, kategori):
+        self._skor = float(skor)
+        self._id  = id
+        self._nama = nama
+        self._Urgensi = int(urgensi)
+        self._total_aspirasi = int(kepentingan)
+        self._keuntungan_jangka_panjang = int(keuntungan_jangka_panjang)
+        self._opportunity_cost = int(opportunity_cost)
+        self._estimasi_biaya = estimasi_biaya
+        self._kemampuan_finansial = kemampuan_finansial
+        self._kategori = kategori
   def __init__(self):
-    self._data = []
+    self._data = array()
 
   def __len__(self):
     return len(self._data)
@@ -40,7 +77,7 @@ class HeapPriorityQueu(PriorityQueueBase):
 
   def _upheap(self, j):
     parent = self.parent(j)
-    if j > 0 and self._data[j] > self._data[parent]:
+    if j > 0 and self._data[j]._skor > self._data[parent]._skor:
       self.swap(j, parent)
       self._upheap(parent)
 
@@ -51,15 +88,16 @@ class HeapPriorityQueu(PriorityQueueBase):
 
         if self.has_right(j):
             right_idx = self.right_child(j)
-            if self._data[right_idx] > self._data[left_idx]:
+            if self._data[right_idx]._skor > self._data[left_idx]._skor:
                 large_child_idx = right_idx
 
-        if self._data[large_child_idx] > self._data[j]:
+        if self._data[large_child_idx]._skor > self._data[j]._skor:
             self.swap(j, large_child_idx)
             self._downheap(large_child_idx)
 
-  def add(self, key, id, nama , kategori, estimasi_biaya, total_aspirasi):
-    self._data.append(self._Item(key, id, nama, kategori, estimasi_biaya, total_aspirasi))
+  def add(self, skor, id, nama, urgensi, kepentingan, keuntungan_jangka_panjang, 
+          opportunity_cost, estimasi_biaya, kemampuan_finansial, kategori):
+    self._data.append(self.item(skor, id, nama, urgensi, kepentingan, keuntungan_jangka_panjang, opportunity_cost, estimasi_biaya, kemampuan_finansial, kategori))
     self._upheap(len(self._data) - 1)
 
   def max(self):
@@ -67,12 +105,15 @@ class HeapPriorityQueu(PriorityQueueBase):
         raise Exception("Belum ada data yang terisi.")
     item = self._data[0]
     return {
-        'prioritas': item._key,
+        'prioritas': item._skor,
         'id': item._id,
         'nama': item._nama,
-        'kategori': item._Kategori,
+        'urgensi': item._Urgensi,
+        'kepentingan': item._total_aspirasi,
         'estimasi_biaya': item._estimasi_biaya,
-        'total_aspirasi': item._total_aspirasi
+        'keuntungan_jangka_panjang': item._keuntungan_jangka_panjang,
+        'opportunity_cost': item._opportunity_cost,
+        'kategori': item._kategori
     }
 
   def remove_max(self):
@@ -80,15 +121,18 @@ class HeapPriorityQueu(PriorityQueueBase):
         raise Exception("Belum ada data yang terisi.")
     self.swap(0, len(self._data) - 1)
     item = self._data.pop()
-
-    self._downheap(0)
+    if not self.is_empty():
+      self._downheap(0)
     return {
-        'prioritas': item._key,
+        'prioritas': item._skor,
         'id': item._id,
         'nama': item._nama,
-        'kategori': item._Kategori,
+        'urgensi': item._Urgensi,
+        'kepentingan': item._total_aspirasi,
         'estimasi_biaya': item._estimasi_biaya,
-        'total_aspirasi': item._total_aspirasi
+        'keuntungan_jangka_panjang': item._keuntungan_jangka_panjang,
+        'opportunity_cost': item._opportunity_cost,
+        'kategori': item._kategori
     }
 
   def has_left(self, j):
@@ -100,13 +144,34 @@ class HeapPriorityQueu(PriorityQueueBase):
   def is_empty(self):
     return len(self._data) == 0
 
-  def hitungPrioritas(self, aspirasi, estimasi_biaya, dana_tersedia):
-    prioritas = (aspirasi * 0.60) + (estimasi_biaya * 0.40)
+  def hitung_kategori(self, skor):
+      if skor >= 4.5:
+        return "Sangat Penting"
+      elif (skor >= 3.5):
+        return "Penting"
+      elif (skor >= 2.5):
+        return "Cukup Penting"
+      elif (skor >= 1.5):
+        return "Kurang Penting"
+      else:
+        return "Tidak Penting"
 
-    if estimasi_biaya > dana_tersedia:
-      prioritas = prioritas * 0.50
-
-    return prioritas
+  def hitung_kemampuan_finansial(self, estimasi_biaya, dana_tersedia):
+    if estimasi_biaya < dana_tersedia * 0.2:
+      kemampuan_finansial = 5
+    elif (estimasi_biaya < dana_tersedia * 0.4):
+      kemampuan_finansial = 4
+    elif (estimasi_biaya < dana_tersedia * 0.6):
+      kemampuan_finansial = 3
+    elif (estimasi_biaya < dana_tersedia * 0.8):
+      kemampuan_finansial = 2
+    else:
+      kemampuan_finansial = 1
+    return kemampuan_finansial 
+  
+  def skor_prioritas(self,urgensi, kepentingan, keuntungan_jangka_panjang, opportunity_cost, kemampuan_finansial):
+    skor = ((urgensi * 0.4) + (kepentingan * 0.3) + (keuntungan_jangka_panjang * 0.1) + (opportunity_cost * 0.1) + (kemampuan_finansial * 0.1))
+    return skor
 
   def tampil(self):
     if self.is_empty():
@@ -114,19 +179,21 @@ class HeapPriorityQueu(PriorityQueueBase):
       return
     
     temp = HeapPriorityQueu()
-    for item in self._data:
-      temp._data.append(self._Item(item._key, item._id, item._nama, item._Kategori, item._estimasi_biaya, item._total_aspirasi))
-    
-    print(f"\n| \tID\t | \tNama\t | \tPrioritas\t | \tKategori\t | \tEstimasi Biaya\t | \tTotal Aspirasi\t |")
-    while not temp._data.is_empty():
+    for i in range(len(self._data)):
+      item = self._data[i]
+      temp._data.append(self.item(item._skor, item._id, item._nama, item._Urgensi, item._total_aspirasi, item._keuntungan_jangka_panjang, item._opportunity_cost, item._estimasi_biaya, item._kemampuan_finansial, item._kategori))
+
+    while not temp.is_empty():
       item = temp.remove_max()
-      # print(f"| \t{item._id}\t | \t{item._nama}\t | \t{item._key}\t | \t{item._Kategori}\t | \t{item._estimasi_biaya}\t | \tRp. {item._estimasi_biaya}\t | \t{item._total_aspirasi}\t |")
-      print(f"\nID        : {item._id}")
-      print(f"Nama      : {item._nama}")
-      print(f"Prioritas : {item._key}")
-      print(f"Kategori  : {item._Kategori}")
-      print(f"Estimasi  : Rp {item._estimasi_biaya}")
-      print(f"Aspirasi  : {item._total_aspirasi}")
+      print(f"\nID                      : {item['id']}")
+      print(f"Nama                      : {item['nama']}")
+      print(f"Prioritas                 : {item['prioritas']:.2f}")
+      print(f"Urgensi                   : {item['urgensi']}")
+      print(f"Kepentingan               : {item['kepentingan']}")
+      print(f"Estimasi                  : Rp {item['keuntungan_jangka_panjang']}")
+      print(f"Keuntungan Jangka Panjang : {item['opportunity_cost']}")
+      print(f"Opportunity Cost          : {item['estimasi_biaya']}")
+      print(f"Kategori                  : {item['kategori']}")
 
 hpq = HeapPriorityQueu()
 
@@ -134,12 +201,7 @@ total_dana = 1000000000
 id = 1
 
 while True:
-    print("=====================================================")
-    print(f"Dana Tersedia: {total_dana:.2f}")
-    print("=====================================================")
-    print(f"Prioritas Tertinggi: {hpq.max()['prioritas'] if not hpq.is_empty() else '-' }")
-    print(f"Nama Project: {hpq.max()['nama'] if not hpq.is_empty() else '-' }")
-    print("=====================================================")
+
     print("\nMenu:")
     print("1. Buat data baru")
     print("2. Tampilkan data")
@@ -151,12 +213,15 @@ while True:
     match inputPilihan:
       case "1":
         nama = input("\nNama project: ")
-        kategori = input("Kategori: ")
+        urgensi  = float(input("Urgensi (1-5): "))
+        kepentingan = int(input("Kepentingan (1-5): "))
+        keuntungan_jangka_panjang = int(input("Keuntungan Jangka Panjang (1-5): "))
+        opportunity_cost = int(input("Opportunity Cost (1-5): "))
         estimasi_biaya = float(input("Estimasi Biaya: Rp "))
-        total_aspirasi = int(input("Total Aspirasi: "))
-        prioritas = hpq.hitungPrioritas(total_aspirasi, estimasi_biaya, total_dana)
-
-        hpq.add(prioritas, id, nama, kategori, estimasi_biaya, total_aspirasi)
+        kemampuan_finansial = hpq.hitung_kemampuan_finansial(estimasi_biaya, total_dana)
+        prioritas = hpq.skor_prioritas(urgensi, kepentingan, keuntungan_jangka_panjang, opportunity_cost, kemampuan_finansial)
+        kategori = hpq.hitung_kategori(prioritas)
+        hpq.add(prioritas, id, nama, urgensi, kepentingan, keuntungan_jangka_panjang, opportunity_cost, estimasi_biaya, kemampuan_finansial, kategori)
         id += 1
 
       case "2":
@@ -169,11 +234,18 @@ while True:
             print("\nBelum ada data yang terisi.")
           else:
             data_max = hpq.max()
-            print(f"ID        : {data_max['id']}")
-            print(f"Prioritas : {data_max['prioritas']}")
-            print(f"Kategori  : {data_max['kategori']}")
-            print(f"Estimasi  : Rp {data_max['estimasi_biaya']}")
-            print(f"Aspirasi  : {data_max['total_aspirasi']}")
+            print (f"Dana yang tersedia: Rp {total_dana}")
+            print (f"\n=== Prioritas Tertinggi ===")
+            print(f"\nID                      : {data_max['id']}")
+            print(f"Nama                      : {data_max['nama']}")
+            print(f"Prioritas                 : {data_max['prioritas']:.2f}")
+            print(f"Urgensi                   : {data_max['urgensi']}")
+            print(f"Kepentingan               : {data_max['kepentingan']}")
+            print(f"Estimasi                  : Rp {data_max['estimasi_biaya']}")
+            print(f"Keuntungan Jangka Panjang : {data_max['keuntungan_jangka_panjang']}")
+            print(f"Opportunity Cost          : {data_max['opportunity_cost']}")
+            print(f"Kategori                  : {data_max['kategori']}")
+
 
         elif subPilihan == "2":
           if hpq.is_empty():
@@ -198,30 +270,43 @@ while True:
                     break
 
               if index_edit != -1:
-                item = hpq._data[i]
-                print(f"\nData ID            : {item._id}")
-                print(f"1. Prioritas       : {item._key}")
-                print(f"2. Kategori        : {item._Kategori}")
-                print(f"3. Estimasi Biaya  : Rp {item._estimasi_biaya}")
-                print(f"4. Total Aspirasi  : {item._total_aspirasi}")
+                item = hpq._data[index_edit]
+                print(f"\nData ID                     : {item._id}")
+                print(f"Prioritas                     : {item._skor:.2f}")
+                print(f"1. Urgensi                    : {item._Urgensi}")
+                print(f"2. Kepentingan                : {item._total_aspirasi}")
+                print(f"3. Estimasi Biaya             : Rp {item._estimasi_biaya}")
+                print(f"4. Keuntungan Jangka Panjang  : {item._keuntungan_jangka_panjang}")
+                print(f"5. Opportunity Cost           : {item._opportunity_cost}")
+                print(f"6. Dana Tersedia              : Rp {total_dana}")
 
-                pilihan_edit = input("\nPilih data yang ingin diupdate (1-4): ")
+                pilihan_edit = input("\nPilih data yang ingin diupdate (1-6): ")
 
                 if (pilihan_edit == "1"):
-                  new_prioritas = float(input("Masukkan prioritas baru: "))
-                  hpq._data[i]._key = new_prioritas
+                    new_urgensi = float(input("Masukkan urgensi baru (1-5): "))
+                    hpq._data[index_edit]._Urgensi = new_urgensi
                 elif (pilihan_edit == "2"):
-                  new_kategori = input("Masukkan kategori baru: ")
-                  hpq._data[i]._Kategori = new_kategori
+                    new_kepentingan = int(input("Masukkan kepentingan baru (1-5): "))
+                    hpq._data[index_edit]._total_aspirasi = new_kepentingan
                 elif (pilihan_edit == "3"):
-                  new_estimasi = float(input("Masukkan estimasi biaya baru: Rp "))
-                  hpq._data[i]._estimasi_biaya = new_estimasi
+                    new_estimasi = float(input("Masukkan estimasi biaya baru: Rp "))
+                    hpq._data[index_edit]._estimasi_biaya = new_estimasi
                 elif (pilihan_edit == "4"):
-                    new_aspirasi = int(input("Masukkan total aspirasi baru: "))
-                    hpq._data[i]._total_aspirasi = new_aspirasi
+                    new_keuntungan = float(input("Masukkan keuntungan jangka panjang baru (1-5): "))
+                    hpq._data[index_edit]._keuntungan_jangka_panjang = new_keuntungan
+                elif (pilihan_edit == "5"):
+                    new_opportunity = float(input("Masukkan opportunity cost baru (1-5): "))
+                    hpq._data[index_edit]._opportunity_cost = new_opportunity
+                elif (pilihan_edit == "6"):
+                    new_dana = float(input("Masukkan dana tersedia baru: Rp "))
+                    total_dana = new_dana
                 else:
                   print("\nPilihan tidak valid.")
                   continue
+
+                item._kemampuan_finansial = hpq.hitung_kemampuan_finansial(item._estimasi_biaya, total_dana)
+                item._skor = hpq.skor_prioritas(item._Urgensi, item._total_aspirasi, item._keuntungan_jangka_panjang, item._opportunity_cost, item._kemampuan_finansial)
+                item._kategori = hpq.hitung_kategori(item._skor)
 
                 hpq._upheap(index_edit)
                 hpq._downheap(index_edit)
@@ -233,6 +318,7 @@ while True:
       case "4":
         if hpq.is_empty():
           print("\nBelum ada data yang terisi.")
+          continue
 
         else:
            print(f"\n=== Semua Data ===")
@@ -264,7 +350,7 @@ while True:
 
       case "5":
         print("\nKeluar dari program.")
-        # break
+        break
         exit()
       case _:
         print("\nPilihan tidak valid. Silakan coba lagi.")
